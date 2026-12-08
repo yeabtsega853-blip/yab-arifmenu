@@ -1,28 +1,93 @@
 {% extends "base.html" %}
 {% block title %}{{ place.name }} menu · Arif Menu{% endblock %}
 {% block desc %}{{ place.name }} in {{ place.area }}: menu and prices.{% endblock %}
+
 {% block content %}
+<!-- 1. ADD LEAFLET CSS AND JS -->
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
 {% if not place.is_active %}<div class="msg">Preview only: waiting for admin approval.</div>{% endif %}
-<div class="cover">{% if place.cover and place.can_photos %}<img src="{{ place.cover.url }}" alt="{{ place.name }}">{% else %}{{ place.emoji }}{% endif %}</div>
-<h1 style="margin-top:14px">{{ place.name }} {% if place.active_plan != "free" %}<span class="badge">{{ place.plan_emoji }} {{ place.plan_label }}</span>{% endif %}</h1>
-<span class="chip">{{ place.emoji }} {{ place.get_place_type_display }}</span> <span class="chip">📍 {{ place.area }}</span>{% if place.is_verified %}<span class="chip" style="color:#2563eb">✔ Verified</span>{% endif %}
+<div class="cover">{% if place.cover and place.can_photos %}<img src="{{ place.cover.url }}" alt="{{ place.name }}">{%
+    else %}{{ place.emoji }}{% endif %}</div>
+<h1 style="margin-top:14px">{{ place.name }} {% if place.active_plan != "free" %}<span class="badge">{{ place.plan_emoji
+        }} {{ place.plan_label }}</span>{% endif %}</h1>
+<span class="chip">{{ place.emoji }} {{ place.get_place_type_display }}</span> <span class="chip">📍 {{ place.area
+    }}</span>{% if place.is_verified %}<span class="chip" style="color:#2563eb">✔ Verified</span>{% endif %}
 {% if place.opening_hours %}<span class="chip">🕒 {{ place.opening_hours }}</span>{% endif %}
 {% if place.promo_text and place.can_promo %}<div class="promo">🎉 {{ place.promo_text }}</div>{% endif %}
 {% if place.description %}<p class="mut">{{ place.description }}</p>{% endif %}
 {% if place.address %}<p class="mut">{{ place.address }}</p>{% endif %}
+
 <div class="row" style="justify-content:flex-start;margin:12px 0">
-{% if place.phone %}<a class="btn" href="tel:{{ place.phone }}">📞 Call</a>{% endif %}
-{% if place.latitude and place.longitude %}<a class="btn alt" href="https://www.openstreetmap.org/?mlat={{ place.latitude }}&mlon={{ place.longitude }}#map=17/{{ place.latitude }}/{{ place.longitude }}">🗺 Map</a>{% endif %}
-<button class="btn alt" type="button" onclick="if(navigator.share){navigator.share({title:'{{ place.name|escapejs }}',url:location.href})}else{navigator.clipboard.writeText(location.href);this.textContent='Link copied'}">Share</button></div>
-{% if grouped %}<div class="tabs">{% for cat in grouped %}<a href="#c{{ forloop.counter }}">{{ cat }}</a>{% endfor %}</div>{% endif %}
+    {% if place.phone %}<a class="btn" href="tel:{{ place.phone }}">📞 Call</a>{% endif %}
+    {% if place.latitude and place.longitude %}<a class="btn alt"
+        href="https://www.openstreetmap.org/?mlat={{ place.latitude }}&mlon={{ place.longitude }}#map=17/{{ place.latitude }}/{{ place.longitude }}"
+        target="_blank">🗺 Open in Maps</a>{% endif %}
+    <button class="btn alt" type="button"
+        onclick="if(navigator.share){navigator.share({title:'{{ place.name|escapejs }}',url:location.href})}else{navigator.clipboard.writeText(location.href);this.textContent='Link copied'}">Share</button>
+</div>
+
+<!-- 2. ADD THE MAP CONTAINER -->
+{% if place.latitude and place.longitude %}
+<div id="map"
+    style="height: 300px; width: 100%; margin-bottom: 20px; border-radius: 12px; border: 1px solid var(--border, #333);">
+</div>
+{% endif %}
+
+{% if grouped %}<div class="tabs">{% for cat in grouped %}<a href="#c{{ forloop.counter }}">{{ cat }}</a>{% endfor %}
+</div>{% endif %}
 {% for cat, items in grouped.items %}<h2 id="c{{ forloop.counter }}" style="scroll-margin-top:110px">{{ cat }}</h2>
-{% for it in items %}<div class="mi"><div class="g {% if not it.is_available %}off{% endif %}"><b>{{ it.name }}</b>
-{% if not it.is_available %}<span class="tag">Sold out</span>{% endif %}{% if it.description %}<br><span class="mut">{{ it.description }}</span>{% endif %}<br><span class="price">{{ it.price|floatformat:"-2" }} birr</span></div>
-{% if it.photo and place.can_photos %}<img src="{{ it.photo.url }}" alt="" loading="lazy">{% endif %}</div>{% endfor %}
+{% for it in items %}<div class="mi">
+    <div class="g {% if not it.is_available %}off{% endif %}"><b>{{ it.name }}</b>
+        {% if not it.is_available %}<span class="tag">Sold out</span>{% endif %}{% if it.description %}<br><span
+            class="mut">{{ it.description }}</span>{% endif %}<br><span class="price">{{ it.price|floatformat:"-2" }}
+            birr</span></div>
+    {% if it.photo and place.can_photos %}<img src="{{ it.photo.url }}" alt="" loading="lazy">{% endif %}
+</div>{% endfor %}
 {% empty %}<p class="mut">Menu coming soon.</p>{% endfor %}
-<details class="card" style="margin-top:30px"><summary class="mut">🚩 Report this place</summary>
-<form method="post" action="{% url 'report_place' place.slug %}" style="margin-top:10px">{% csrf_token %}
-<select name="reason" required style="width:100%;margin-bottom:8px"><option value="">What is wrong?</option><option value="scam">Looks like a scam / fake</option><option value="wrong">Wrong prices or info</option><option value="closed">Place is closed</option><option value="bad">Inappropriate content</option><option value="other">Other</option></select>
-<textarea name="details" maxlength="500" rows="2" placeholder="Details (optional)" style="width:100%;margin-bottom:8px"></textarea><button class="btn sm">Send report</button></form></details>
-{% if not place.rules.nobrand %}<p class="mut" style="text-align:center;margin-top:30px">Menu by <a href="{% url 'home' %}">Arif Menu</a></p>{% endif %}
+
+<details class="card" style="margin-top:30px">
+    <summary class="mut">🚩 Report this place</summary>
+    <form method="post" action="{% url 'report_place' place.slug %}" style="margin-top:10px">{% csrf_token %}
+        <select name="reason" required style="width:100%;margin-bottom:8px">
+            <option value="">What is wrong?</option>
+            <option value="scam">Looks like a scam / fake</option>
+            <option value="wrong">Wrong prices or info</option>
+            <option value="closed">Place is closed</option>
+            <option value="bad">Inappropriate content</option>
+            <option value="other">Other</option>
+        </select>
+        <textarea name="details" maxlength="500" rows="2" placeholder="Details (optional)"
+            style="width:100%;margin-bottom:8px"></textarea><button class="btn sm">Send report</button>
+    </form>
+</details>
+{% if not place.rules.nobrand %}<p class="mut" style="text-align:center;margin-top:30px">Menu by <a
+        href="{% url 'home' %}">Arif Menu</a></p>{% endif %}
+
+<!-- 3. ADD THE JAVASCRIPT TO RENDER THE MAP -->
+{% if place.latitude and place.longitude %}
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        // Get coordinates from Django
+        var lat = {{ place.latitude }
+    };
+    var lng = {{ place.longitude }};
+
+    // Initialize map
+    var map = L.map('map').setView([lat, lng], 16); // 16 is a good zoom level for a specific shop
+
+    // Add OpenStreetMap tiles
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+        attribution: '© OpenStreetMap contributors'
+    }).addTo(map);
+
+    // Add a marker with a popup showing the place name
+    L.marker([lat, lng]).addTo(map)
+        .bindPopup("<b>{{ place.name|escapejs }}</b>")
+        .openPopup();
+    });
+</script>
+{% endif %}
 {% endblock %}
