@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Staff panel{% endblock %}
+{% block content %}
+<h1>🛠 Staff panel</h1>
+<div class="row" style="justify-content:flex-start"><a class="btn sm" href="{% url 'staff_home' %}">Overview</a><a class="btn alt sm" href="{% url 'staff_places' %}">All places</a><a class="btn alt sm" href="/admin/">Database admin</a></div>
+<div class="tiles">{% for label, val in stats %}<div class="tile"><span style="font-size:22px">{{ val }}</span>{{ label }}</div>{% endfor %}</div>
+
+<h2>⏳ Places waiting for approval ({{ pending_places|length }})</h2>
+<p class="mut">Call the phone number first. If real: Approve, then Verify.</p>
+{% for p in pending_places %}{% include "_place_row.html" %}{% empty %}<div class="card mut">Nothing waiting. 🎉</div>{% endfor %}
+
+<h2>💳 Payments to confirm ({{ pending_payments|length }})</h2>
+{% for pay in pending_payments %}<div class="card"><div class="row"><div><b>{{ pay.place.name }}</b> · {{ pay.plan }} × {{ pay.months }} month(s) · <b>{{ pay.amount|floatformat:"-0" }} birr</b><br>
+<span class="mut">{{ pay.get_method_display }} · ID: <b>{{ pay.proof_ref|default:"—" }}</b> · by {{ pay.user.username }} · {{ pay.created|date:"M d H:i" }}</span>
+{% if pay.proof_image %}<br><a href="{{ pay.proof_image.url }}" target="_blank">View receipt</a>{% endif %}</div>
+<form method="post" action="{% url 'staff_act' %}" class="row" style="margin:0">{% csrf_token %}<input type="hidden" name="kind" value="payment"><input type="hidden" name="id" value="{{ pay.pk }}">
+<button name="action" value="confirm" class="btn sm">✅ Money received</button><button name="action" value="reject" class="btn alt sm">❌ Reject</button></form></div></div>
+{% empty %}<div class="card mut">No pending payments.</div>{% endfor %}
+
+<h2>🚩 Open reports ({{ open_reports|length }})</h2>
+{% for r in open_reports %}<div class="card"><div class="row"><div><b>{{ r.place.name }}</b> · {{ r.get_reason_display }}<br><span class="mut">{{ r.details }}</span></div>
+<form method="post" action="{% url 'staff_act' %}" class="row" style="margin:0">{% csrf_token %}<input type="hidden" name="kind" value="report"><input type="hidden" name="id" value="{{ r.pk }}">
+<a class="btn alt sm" href="{% url 'place_detail' r.place.slug %}" target="_blank">Look</a><button name="action" value="resolve" class="btn alt sm">Ignore</button><button name="action" value="hide_place" class="btn sm">⛔ Hide place</button></form></div></div>
+{% empty %}<div class="card mut">No open reports.</div>{% endfor %}
+{% endblock %}

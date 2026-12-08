@@ -1,0 +1,9 @@
+Django>=5.0,<6.0
+Pillow
+segno
+gunicorn
+whitenoise
+dj-database-url
+psycopg2-binary
+cloudinary
+django-cloudinary-storage

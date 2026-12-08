@@ -1,0 +1,44 @@
+databases:
+  - name: arifmenu-db
+    plan: free
+    databaseName: arifmenu
+    user: arifmenu
+
+services:
+  - type: web
+    name: arifmenu
+    runtime: python
+    plan: free
+    buildCommand: bash build.sh
+    startCommand: gunicorn arifmenu.wsgi:application
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.3
+      - key: DEBUG
+        value: "0"
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: arifmenu-db
+          property: connectionString
+      - key: DJANGO_SUPERUSER_USERNAME
+        sync: false
+      - key: DJANGO_SUPERUSER_PASSWORD
+        sync: false
+      - key: DJANGO_SUPERUSER_EMAIL
+        sync: false
+      - key: CLOUDINARY_URL
+        sync: false
+      - key: ADMIN_URL
+        sync: false
+      - key: CHAPA_SECRET_KEY
+        sync: false
+      - key: PAY_TELEBIRR
+        sync: false
+      - key: PAY_BANK
+        sync: false
+      - key: CONTACT_TELEGRAM
+        sync: false
+      - key: CONTACT_PHONE
+        sync: false

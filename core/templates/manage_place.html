@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row"><h1>{{ place.emoji }} {{ place.name }} <span class="badge">{{ place.plan_emoji }} {{ place.plan_label }}</span></h1>
+<a class="btn alt sm" href="{% url 'place_detail' place.slug %}">View my page</a></div>
+<div class="steps"><div>✅ 1. Place created</div><div>{% if items %}✅{% else %}⬜{% endif %} 2. Add menu items</div>
+<div>{% if place.is_active %}✅{% else %}⏳{% endif %} 3. Approval</div><div>🖨 4. Print your QR</div></div>
+
+<div class="card row"><div><b>Your QR code</b><br><span class="mut">Print it and put it on your tables.</span><br>
+<a href="{% url 'place_qr' place.slug %}?download=1">⬇ Download QR</a></div>
+<img src="{% url 'place_qr' place.slug %}" alt="QR" width="110" height="110"></div>
+
+{% if not place.can_photos %}<div class="card upsell">📷 <b>Photos</b> and promo banners are available from the Silver plan. <a href="{% url 'upgrade' place.slug %}">Upgrade now</a></div>{% endif %}
+
+<div class="row"><h2>Menu items ({{ items|length }}{% if place.max_items %} / {{ place.max_items }}{% endif %})</h2><a class="btn sm" href="{% url 'item_new' place.slug %}">+ Add item</a></div>
+{% for it in items %}<div class="card row"><div class="{% if not it.is_available %}off{% endif %}"><b>{{ it.name }}</b> <span class="mut">· {{ it.category }}</span><br><span class="price">{{ it.price|floatformat:"-2" }} birr</span></div>
+<div class="row"><form method="post" action="{% url 'item_toggle' place.slug it.pk %}" style="margin:0">{% csrf_token %}<button class="btn alt sm">{% if it.is_available %}Sold out{% else %}Available{% endif %}</button></form>
+<a class="btn alt sm" href="{% url 'item_edit' place.slug it.pk %}">Edit</a>
+<form method="post" action="{% url 'item_delete' place.slug it.pk %}" style="margin:0" onsubmit="return confirm('Delete this item?')">{% csrf_token %}<button class="btn alt sm">🗑</button></form></div></div>
+{% empty %}<div class="card mut" style="text-align:center">No items yet. Add dishes as text so customers can search them.</div>{% endfor %}
+
+<details class="card"><summary><b>Place details</b> (hours, address, map, description{% if place.can_photos %}, cover photo{% endif %})</summary>
+<form method="post" enctype="multipart/form-data" style="margin-top:10px">{% csrf_token %}{{ form.as_p }}<button style="width:100%;padding:13px">Save details</button></form></details>
+{% endblock %}

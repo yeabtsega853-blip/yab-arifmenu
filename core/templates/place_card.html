@@ -1,0 +1,4 @@
+<a class="pc" href="{% url 'place_detail' p.slug %}"><div class="im">{% if p.cover and p.can_photos %}<img src="{{ p.cover.url }}" alt="" loading="lazy">{% else %}{{ p.emoji }}{% endif %}</div>
+<div class="bd"><b>{{ p.name }}</b> {% if p.is_verified %}<span title="Verified" style="color:#2563eb">✔</span>{% endif %}{% if p.active_plan != "free" %}<span title="{{ p.plan_label }}">{{ p.plan_emoji }}</span>{% endif %}<br>
+<span class="chip">{{ p.get_place_type_display }}</span> <span class="mut">{{ p.area }}</span>
+{% if p.opening_hours %}<br><span class="mut">🕒 {{ p.opening_hours }}</span>{% endif %}</div></a>

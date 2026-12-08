@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row"><h1>My places</h1><a class="btn" href="{% url 'place_create' %}">+ Add place</a></div>
+{% for p in places %}<div class="card">
+<div class="row"><div><b style="font-size:18px">{{ p.emoji }} {{ p.name }}</b> <span class="badge">{{ p.plan_emoji }} {{ p.plan_label }}</span><br>
+<span class="mut">{% if p.is_active %}✅ Live{% else %}⏳ Waiting for approval{% endif %} · {% if p.can_stats %}👁 {{ p.views }} views{% else %}👁 Views: upgrade to see{% endif %}</span></div>
+<div><a class="btn sm" href="{% url 'manage_place' p.slug %}">Manage</a> <a class="btn alt sm" href="{% url 'place_detail' p.slug %}">View</a></div></div>
+{% with n=p.items.count %}<div class="mut" style="margin-top:10px">Menu items: {{ n }}{% if p.max_items %} of {{ p.max_items }}{% else %} (unlimited){% endif %}</div>
+{% if p.max_items %}<div class="bar"><i style="width:{% widthratio n p.max_items 100 %}%"></i></div>{% endif %}{% endwith %}
+<div class="row" style="margin-top:10px"><span class="mut">{% if p.active_plan != "free" and p.plan_expires %}Plan active until {{ p.plan_expires|date:"M d, Y" }}{% elif p.active_plan == "free" and p.plan != "free" %}⚠ Your {{ p.plan }} plan expired{% else %}Free plan{% endif %}</span>
+<a class="btn sm" href="{% url 'upgrade' p.slug %}">⬆ {% if p.active_plan == "free" %}Upgrade{% else %}Renew / change plan{% endif %}</a></div></div>
+{% empty %}<div class="card" style="text-align:center;padding:30px"><div style="font-size:48px">🍽</div><p>You have no places yet.</p><a class="btn" href="{% url 'place_create' %}">Add my first place</a></div>{% endfor %}
+{% endblock %}

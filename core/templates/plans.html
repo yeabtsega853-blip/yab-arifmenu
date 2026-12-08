@@ -1,0 +1,21 @@
+{% extends "base.html" %}
+{% block title %}Plans · Arif Menu{% endblock %}
+{% block content %}
+<h1>Get more customers with a better plan</h1><p class="mut">Every place starts free. Upgrade any time. Prices are per month.</p>
+<div class="plans">{% for c in cards %}<div class="pl {{ c.key }}"><h3>{{ c.emoji }} {{ c.label }}</h3>
+<div class="big">{% if c.price %}{{ c.price }} birr{% else %}Free{% endif %}</div>
+<ul>{% for text, ok in c.features %}<li class="{% if not ok %}no{% endif %}">{% if ok %}✅{% else %}✖{% endif %} {{ text }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+<div class="cta"><h2 style="margin-top:0">Upgrade in one minute</h2><p>Pick your place, choose a plan, and pay online or by bank transfer. Everything happens here.</p>
+{% if user.is_authenticated %}<a class="btn" href="{% url 'dashboard' %}">Upgrade my place</a>{% else %}<a class="btn" href="{% url 'signup' %}">Create a free account</a>{% endif %}
+{% if tg or phone %}<p class="mut" style="margin-bottom:0">Need help? {% if tg %}<a href="https://t.me/{{ tg }}" style="color:var(--ac2)">Telegram</a>{% endif %} {% if phone %}· {{ phone }}{% endif %}</p>{% endif %}</div>
+{% endblock %}
+{% block content %}
+<h1>Get more customers with a better plan</h1><p class="mut">Every place starts free. Upgrade any time. Prices are per month.</p>
+<div class="plans">{% for c in cards %}<div class="pl {{ c.key }}"><h3>{{ c.emoji }} {{ c.label }}</h3>
+<div class="big">{% if c.price %}{{ c.price }} birr{% else %}Free{% endif %}</div>
+<ul>{% for text, ok in c.features %}<li class="{% if not ok %}no{% endif %}">{% if ok %}✅{% else %}✖{% endif %} {{ text }}</li>{% endfor %}</ul></div>{% endfor %}</div>
+<div class="cta"><h2 style="margin-top:0">How to upgrade</h2><p>Contact us, pay by Telebirr or bank transfer, and we activate your plan within hours.</p>
+{% if tg %}<a class="btn" href="https://t.me/{{ tg }}">Message us on Telegram</a> {% endif %}
+{% if phone %}<a class="btn" href="tel:{{ phone }}">📞 {{ phone }}</a>{% endif %}
+{% if not tg and not phone %}<p>Contact the Arif Menu team.</p>{% endif %}</div>
+{% endblock %}

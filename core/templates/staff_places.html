@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Staff · Places{% endblock %}
+{% block content %}
+<h1>🛠 All places</h1>
+<div class="row" style="justify-content:flex-start"><a class="btn alt sm" href="{% url 'staff_home' %}">Overview</a><a class="btn sm" href="{% url 'staff_places' %}">All places</a></div>
+<form method="get" class="row" style="justify-content:flex-start;margin:12px 0"><input name="q" value="{{ q }}" placeholder="Search name, area, phone, owner..." style="flex:1;min-width:200px">
+<select name="f">{% for k, l in filters %}<option value="{{ k }}" {% if k == f %}selected{% endif %}>{{ l }}</option>{% endfor %}</select><button class="btn sm">Search</button></form>
+{% for p in places %}{% include "_place_row.html" %}{% empty %}<div class="card mut">No places match.</div>{% endfor %}
+{% endblock %}

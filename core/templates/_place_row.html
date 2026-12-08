@@ -1,0 +1,16 @@
+<div class="card">
+<div class="row"><div><b>{{ p.emoji }} {{ p.name }}</b> {% if p.is_verified %}<span style="color:#2563eb">✔</span>{% endif %} <span class="badge">{{ p.plan_emoji }} {{ p.plan_label }}</span>
+{% if not p.is_active %}<span class="badge" style="background:#a16207">Pending</span>{% endif %}{% if p.is_featured %}<span class="badge" style="background:#7c3aed">Featured</span>{% endif %}<br>
+<span class="mut">{{ p.area }} · 📞 {{ p.phone|default:"no phone" }} · 👤 {{ p.owner.username }} {{ p.owner.email }}<br>{{ p.nitems }} items · {{ p.views }} views · {{ p.nreports }} reports{% if p.plan_expires %} · plan until {{ p.plan_expires|date:"M d, Y" }}{% endif %}</span></div>
+<a class="btn alt sm" href="{% url 'place_detail' p.slug %}" target="_blank">Preview</a></div>
+<form method="post" action="{% url 'staff_act' %}" class="row" style="justify-content:flex-start;margin-top:8px">{% csrf_token %}
+<input type="hidden" name="kind" value="place"><input type="hidden" name="id" value="{{ p.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+{% if p.is_active %}<button name="action" value="hide" class="btn alt sm">⛔ Hide</button>{% else %}<button name="action" value="approve" class="btn sm">✅ Approve</button>{% endif %}
+{% if p.is_verified %}<button name="action" value="unverify" class="btn alt sm">Remove ✔</button>{% else %}<button name="action" value="verify" class="btn alt sm">✔ Verify</button>{% endif %}
+{% if p.is_featured %}<button name="action" value="unfeature" class="btn alt sm">Unfeature</button>{% else %}<button name="action" value="feature" class="btn alt sm">⭐ Feature</button>{% endif %}
+<button name="action" value="delete" class="btn alt sm" onclick="return confirm('Delete this place forever?')">🗑</button></form>
+<form method="post" action="{% url 'staff_act' %}" class="row" style="justify-content:flex-start;margin-top:8px">{% csrf_token %}
+<input type="hidden" name="kind" value="place"><input type="hidden" name="id" value="{{ p.pk }}"><input type="hidden" name="next" value="{{ request.get_full_path }}">
+<span class="mut">Set plan:</span><select name="plan">{% for k, l in plans %}<option value="{{ k }}" {% if k == p.plan %}selected{% endif %}>{{ l }}</option>{% endfor %}</select>
+<input name="days" type="number" min="0" placeholder="days" style="width:90px"><button name="action" value="set_plan" class="btn alt sm">Save</button></form>
+</div>
